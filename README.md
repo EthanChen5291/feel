@@ -3,9 +3,9 @@
 
 # FEEL
 
-**🏆 HackHarvard 2026: Overall 1st Place · Best Hardware Track · Best Use Of Chalk (2nd)**
+**🏆 HackHarvard 2026 winner: [First Place Overall · Hardware for Good · Best Data-Driven Agent Built on Chalk](https://devpost.com/software/feel-the-room-in-your-palm)**
 
-[![HackHarvard 2026](https://img.shields.io/badge/HackHarvard-2026-a7552f.svg)](https://www.linkedin.com/company/hackharvard/posts/?feedView=all)
+[![HackHarvard 2026](https://img.shields.io/badge/HackHarvard-2026-a7552f.svg)](https://hackharvard2026.devpost.com/project-gallery)
 [![Status](https://img.shields.io/badge/status-experimental%20prototype-orange.svg)](#verification-status)
 [![Stack](https://img.shields.io/badge/stack-Swift%20%C2%B7%20LiDAR%20%C2%B7%20ESP32-black.svg)](#how-it-works)
 [![Docs](https://img.shields.io/badge/docs-codebase%20guide-lightgrey.svg)](docs/CODEBASE.md)
@@ -18,9 +18,9 @@
 
 <div align="center">
 
-| <img src="https://api.iconify.design/lucide/zap.svg?color=%238b949e&width=22" width="22" alt="Latency"> | <img src="https://api.iconify.design/lucide/wrench.svg?color=%238b949e&width=22" width="22" alt="Cost"> | <img src="https://api.iconify.design/lucide/battery-charging.svg?color=%238b949e&width=22" width="22" alt="Battery"> | <img src="https://api.iconify.design/lucide/unlock.svg?color=%238b949e&width=22" width="22" alt="Open source"> |
+| <img src="https://api.iconify.design/lucide/zap.svg?color=%238b949e&width=22" width="22" alt="Latency"> | <img src="https://api.iconify.design/lucide/wrench.svg?color=%238b949e&width=22" width="22" alt="Cost"> | <img src="https://api.iconify.design/lucide/battery-charging.svg?color=%238b949e&width=22" width="22" alt="Battery"> | <img src="https://api.iconify.design/lucide/code.svg?color=%238b949e&width=22" width="22" alt="Source"> |
 |:---:|:---:|:---:|:---:|
-| **100 ms refresh** | **about $70** | **up to 48 hours** | **open source** |
+| **100 ms refresh** | **about $70** | **up to 48 hours** | **source available** |
 
 </div>
 
@@ -243,13 +243,15 @@ With more time and freedom to test, we would:
 
 ## Verification status
 
-What has run, and what hasn't:
+What works today:
 
-- **Passes:** software checks on the Swift core, C++ controller, cross-layer replay and CAD
-  geometry. Exact counts and commits are in [release status](docs/RELEASE-STATUS.md).
-- **Observed on hardware:** one servo moving under phone control.
-- **Not yet measured:** six-servo travel and mechanics, servo supply under load, sensing
-  accuracy, end-to-end latency, hosted evaluation results, and testing with blind users.
+- **On hardware:** the iPhone app driving a servo column live over Bluetooth, with the ESP32
+  firmware flashed and its watchdog running ([single-servo validation](docs/SINGLE-SERVO-IPHONE-VALIDATION.md)).
+- **In software:** the Swift core, C++ controller, cross-layer replay and CAD geometry checks
+  all pass. Exact counts and commits are in [release status](docs/RELEASE-STATUS.md).
+
+Not yet measured: six-servo travel and mechanics, servo supply under load, sensing accuracy,
+end-to-end latency, hosted evaluation results, and testing with blind users.
 
 The [production replay](validation/production/README.md) runs the real Swift encoder and C++
 controller on recorded and synthetic scenes. It is labeled as simulation and is not a recording
@@ -304,11 +306,10 @@ Hardware: [Mac and ESP32 setup](docs/SETUP-MAC-ESP32.md), [bring-up](docs/HARDWA
 | [`web/`](web) | FEEL site with `/replay` |
 | [`docs/`](docs) | All documentation: handoffs, protocol, hardware, release status, demo script and diagrams |
 
-[Codebase guide](docs/CODEBASE.md) · [demo script](docs/DEMO.md) · [Devpost draft](docs/DEVPOST.md)
+[Codebase guide](docs/CODEBASE.md) · [demo script](docs/DEMO.md) · [Devpost](https://devpost.com/software/feel-the-room-in-your-palm)
 
 ## Provenance
 
-The FEEL concept and its design handoff ([HANDOFF-v7.md](docs/HANDOFF-v7.md)) predate this
-repository. No original app, firmware or CAD source was available, so this code is a new
-implementation written from that handoff. Third-party model weights keep their own source,
-hash and license. See [eligibility and disclosure](docs/ELIGIBILITY.md).
+The FEEL concept and its design handoff ([HANDOFF-v7.md](docs/HANDOFF-v7.md)) predate the
+hackathon; all app, firmware and CAD source here was written from scratch during it. Third-party
+model weights keep their own licenses ([disclosure](docs/ELIGIBILITY.md)).

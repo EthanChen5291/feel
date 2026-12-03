@@ -20,7 +20,7 @@
 
 | <img src="https://api.iconify.design/lucide/zap.svg?color=%238b949e&width=22" width="22" alt="Latency"> | <img src="https://api.iconify.design/lucide/wrench.svg?color=%238b949e&width=22" width="22" alt="Cost"> | <img src="https://api.iconify.design/lucide/battery-charging.svg?color=%238b949e&width=22" width="22" alt="Battery"> | <img src="https://api.iconify.design/lucide/code.svg?color=%238b949e&width=22" width="22" alt="Source"> |
 |:---:|:---:|:---:|:---:|
-| **100 ms refresh** | **about $70** | **up to 48 hours** | **source available** |
+| **100 ms refresh** | **about $70** | **up to 48 hours** | **open source** |
 
 </div>
 
@@ -313,3 +313,7 @@ Hardware: [Mac and ESP32 setup](docs/SETUP-MAC-ESP32.md), [bring-up](docs/HARDWA
 The FEEL concept and its design handoff ([HANDOFF-v7.md](docs/HANDOFF-v7.md)) predate the
 hackathon; all app, firmware and CAD source here was written from scratch during it. Third-party
 model weights keep their own licenses ([disclosure](docs/ELIGIBILITY.md)).
+
+## License
+
+The app, firmware and CAD source are [MIT](LICENSE). Third-party model weights keep their own licenses.

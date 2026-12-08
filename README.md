@@ -52,7 +52,7 @@ We leverage an iPhone's LiDAR to read the space ahead, then translate that info 
 |---|---|
 | Camera → cloud model → spoken narration | Seconds of latency, requires active listening, and no absolute positions. |
 | Distance sensor + vibration motor | Vague bit of "something is near" with no direction or distance. |
-| Devices that steer you | Handle the path straight ahead and decide for you, and can't find a goal across the room. |
+| Devices that steer you | Black boxes - decide for you, and don't function well indoors. |
 
 FEEL's answer:
 

@@ -41,9 +41,7 @@ If you can't see, your ears are how you get around: traffic, footsteps, echoes, 
 you're talking to. Most AI tools for blind people add another voice to that. FEEL leaves your
 ears free and puts the room in your palm instead.
 
-A LiDAR iPhone reads the space ahead. A palm-sized puck shows it as **6 directions × 4
-distances**, one raised pin per direction. Ask "where's the exit?" and a pin taps toward it.
-FEEL shows you the room, and you decide where to go.
+We leverage an iPhone's LiDAR to read the space ahead, then translate that info to a palm-sized puck, which shows it as **6 directions × 4 distances** --- one raised pin per direction. Obstacles in your vicinity corresponding to raised pins, and if you ask "where's the exit?", a tapping pin points toward the correct path. Rather than automating away movement, the device shows you the room and you decide where to go.
 
 > FEEL is an experimental prototype for supervised indoor use. It is not a certified mobility
 > aid and does not replace a cane or guide dog. See [what has been verified](#verification-status).
@@ -52,19 +50,16 @@ FEEL shows you the room, and you decide where to go.
 
 | Common approach | Where it falls short |
 |---|---|
-| Camera → cloud model → spoken narration | Seconds of delay. It talks over the sounds you navigate by, and can confidently say "clear" when it isn't. |
-| Distance sensor + vibration motor | One bit: "something is near." No direction, distance or *what*. |
-| Devices that steer you | Handle the path straight ahead and decide for you. They can't find a goal across the room. |
+| Camera → cloud model → spoken narration | Seconds of latency, requires active listening, and no absolute positions. |
+| Distance sensor + vibration motor | Vague bit of "something is near" with no direction or distance. |
+| Devices that steer you | Handle the path straight ahead and decide for you, and can't find a goal across the room. |
 
 FEEL's answer:
 
-1. **A map, not a bit.** 24 pins encode direction and distance at once, read silently through touch.
-2. **It finds goals.** "Where's the exit / a chair / the registration desk?" places the target in
-   the room with LiDAR depth and taps its direction until you arrive.
-3. **It works with your cane.** The cane covers the ground ahead; FEEL covers the rest of the room.
-4. **Safe by design.** Obstacle sensing runs entirely on the phone. If the Bluetooth link goes
-   quiet for 500 ms, every pin drops to neutral.
-5. **It knows when it doesn't know.** The Where-is agent is evaluated on how often it claims to
+1. **Absolute locations** 24 pins encode direction and distance at 10fps, read silently through touch.
+2. **Real-time pathfinding** "Where's the exit / a chair / the registration desk?" places the target in
+   the room and taps its direction until you arrive.
+4. **Failure modes.** The pathfinding agent is evaluated on how often it claims to
    find a target that isn't there, and falls back to on-device detection without a connection.
 
 ## How it works
@@ -122,9 +117,9 @@ flowchart TB
 
 1. **Sense.** ARKit scene depth on the iPhone keeps points 0.6–2.1 m above the calibrated floor,
    splits the camera's ±45° field into six 15° sectors, and takes the nearest range in each.
-2. **Encode.** Each sector's range becomes a distance row. A selected target sets a highlight
+2. **Encode.** Each sector's range becomes a distance row, and a selected target sets a highlight
    column. The phone sends a 9-byte Bluetooth packet ten times a second.
-3. **Touch.** An ESP32 drives one servo per column. Each servo turns a cam shaft that raises
+4. **Touch.** An ESP32 drives one servo per column, and each servo turns a cam shaft that raises
    exactly one of four pins. The highlighted column taps.
 
 | Distance to nearest obstacle | Pin row (wrist → fingers) |
@@ -135,18 +130,17 @@ flowchart TB
 | 2.5–4.0 m | 4 |
 | missing, invalid or beyond 4 m | none (column stays down) |
 
-A column that stays down means *no pin request*, not *clear space*. The phone announces lost
+A column that stays down means *no pin request* but not *clear space*. The phone announces lost
 tracking, stale depth and disconnection separately.
 
-Obstacle sensing never leaves the phone. Only a Where-is photo goes to Chalk, and only after
+Moreover, obstacle sensing doesn't leave the phone. Only a pathfinding photo goes to Chalk, and only after
 the user asks where something is.
 
-**Memory** is what makes a second visit steadier than the first. A printed room tag gives
-ARKit a fixed frame, so finds the user confirms, the blocked floor cells seen on each walk, and
-every walk itself are stored against that frame instead of a fresh world origin. On the next
+**Memory** is what makes a second visit steadier than the first. A printed room tag allows
+ARKit to remember a fixed frame, blocking out the floor cells seen on each walk. Every
+walk itself is stored against that frame instead of a fresh world origin. On the next
 "where is the exit", the pins point from memory while the photo path is skipped, and the route
-planner leads one progress point at a time. The pins always show live depth; a route is a
-suggested direction, never a clear path.
+planner leads one progress point at a time.
 
 The **projected** box is the product direction: journeys and room maps uploaded with
 consent, merged across visits and users into a shared world map, with every planned path
@@ -169,8 +163,8 @@ Full clip with the layer toggles and the forearm pack: [puck-assembly.mp4](docs/
 | Controller | ESP32-WROOM (classic ESP32) with Bluetooth LE, powered over its own USB lead |
 | Actuators | 6 × FEETECH FS0307 sub-micro servos (Pololu 3420): 4.8–6 V, 0.4–0.5 A stall each |
 | Tactile display | 6 columns × 4 rows = 24 pins. One servo and one cam shaft per column, so one pin per column is up at a time |
-| Servo power | 5 V / 4 A wall supply on a separate servo bus, 1000 µF bulk capacitor, ground shared with the ESP32 |
-| Housing | 3D-printed PLA puck, chassis 100.5 × 92.5 × 26.7 mm, worn on the palm with a strap; ESP32 and wiring in a forearm pack tray |
+| Servo power | 5 V / 4 A wall supply on a separate servo bus, 1000 µF bulk capacitor, shared with the ESP32 |
+| Housing | 3D-printed PLA puck, chassis 100.5 × 92.5 × 26.7 mm, and worn on the palm with a strap, while ESP32 is tucked in a forearm pack tray |
 | Pins | 4.2 mm pins in holes reamed to 4.37 mm (11/64″) |
 
 The housing has seven column positions; the leftmost is left empty and GPIO32 is unused.
@@ -190,20 +184,19 @@ been measured. [The travel test](docs/SERVO-TRAVEL-TEST.md) decides which cam sh
   to a neutral gap. Reconnection starts neutral and waits for a fresh packet.
 - **Output guard:** servo PWM is off by default. Production output builds only with each unit's
   measured pulse limits.
-- **Known limit:** the puck has no position, force or current sensing, so it can't detect a
-  jammed pin. See [known issues](docs/KNOWN-ISSUES.md).
+- **Known limit:** the puck has no position, force or current sensing to prevent from detecting
+  a jammed pin. See [known issues](docs/KNOWN-ISSUES.md).
 
 ## Asking where something is
 
-The voice assistant has a `where_is` tool. "Where is the registration desk?" sends one camera
-photo and the question to a vision model, through Chalk's Model Gateway. The phone places the
-answer in the room with LiDAR depth, and the puck taps toward it until you arrive.
+The voice assistant has a `where_is` tool. A question such as "Where is the registration desk?" 
+sends one camera photo and the question to a vision model. The phone then places the
+answer in the room with LiDAR depth and the puck taps toward it until you arrive.
 
 - **Evaluation.** The tool is scored on labeled venue photos: pointing accuracy, well-formed
   replies, and the **false-found rate**, how often it claims to see something that isn't there.
   For a blind user, a confident wrong answer is worse than none, so this is the metric that
-  decides which model ships. Every report gives its denominators, per-case timing and usage,
-  under one 12 s deadline shared with the phone.
+  decides the shipped model.
 - **Fallback.** Without gateway settings, or when the gateway can't be reached, `where_is` falls
   back to the phone's own Vision and Core ML detection: EXIT signs, door candidates, people,
   chairs and common objects.
@@ -212,7 +205,7 @@ answer in the room with LiDAR depth, and the puck taps toward it until you arriv
   Treehouse, built only from what reviewed public pages state.
 - **Memory.** Confirmed finds, venue packs and shared room anchors persist between sessions.
 
-Voice runs on OpenAI Realtime directly; audio never goes through the gateway.
+Voice runs on OpenAI Realtime directly.
 Setup, evaluation commands and current status: [chalk/README.md](chalk/README.md).
 
 ## Limitations
